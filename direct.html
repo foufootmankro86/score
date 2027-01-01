@@ -17,9 +17,9 @@ p{font-size:14px;color:#005a30}
 <img src="icon-192.png" alt="Logo ASCT">
 <h1>Score en direct</h1>
 <h2 id="titre" style="font-size:18px;margin-top:6px;overflow-wrap:anywhere"></h2>
-<table><tr><th></th><th>Sets</th><th>Jeux</th><th>Points</th></tr>
-<tr><td id="n1">J1</td><td id="s1">-</td><td id="j1">-</td><td id="p1">-</td></tr>
-<tr><td id="n2">J2</td><td id="s2">-</td><td id="j2">-</td><td id="p2">-</td></tr></table>
+<table><tr><th></th><th>Set 1</th><th>Set 2</th><th class="s3" hidden>Set 3</th><th>Points</th></tr>
+<tr><td id="n1">J1</td><td id="g11">-</td><td id="g21">-</td><td id="g31" class="s3" hidden>-</td><td id="p1">-</td></tr>
+<tr><td id="n2">J2</td><td id="g12">-</td><td id="g22">-</td><td id="g32" class="s3" hidden>-</td><td id="p2">-</td></tr></table>
 <p id="info">Connexion…</p>
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script>
@@ -29,10 +29,12 @@ const c=mqtt.connect('wss://a11cc1aa.aka.eu-central-1.emqxsl.com:8084/mqtt',{use
 function voir(){
   const jeu=e&&!e.v;
   $('titre').textContent=noms[2]||'';
+  document.querySelectorAll('.s3').forEach(c=>c.hidden=!(jeu&&e.g&&e.g[0].length>2));
   [1,2].forEach(n=>{
     const i=n-1;
     $('n'+n).textContent=(jeu&&!e.f&&e.srv==n?'● ':'')+(noms[i]||'J'+n);
-    ['s','j','p'].forEach(k=>$(k+n).textContent=jeu?e[k][i]:'-');
+    [0,1,2].forEach(k=>$('g'+(k+1)+n).textContent=jeu&&e.g&&e.g[i][k]!==undefined?e.g[i][k]:'-');
+    $('p'+n).textContent=jeu&&!e.f?e.p[i]:'-';
   });
   $('info').textContent=!c.connected?'Reconnexion…':!carte?'Tableau hors ligne':!jeu?'En attente d’un match':
     e.f?'Victoire de '+(noms[e.s[0]==2?0:1]||(e.s[0]==2?'J1':'J2')):'Match en cours';
