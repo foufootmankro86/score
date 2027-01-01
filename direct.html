@@ -16,6 +16,7 @@ p{font-size:14px;color:#005a30}
 </style></head><body>
 <img src="icon-192.png" alt="Logo ASCT">
 <h1>Score en direct</h1>
+<h2 id="titre" style="font-size:18px;margin-top:6px;overflow-wrap:anywhere"></h2>
 <table><tr><th></th><th>Sets</th><th>Jeux</th><th>Points</th></tr>
 <tr><td id="n1">J1</td><td id="s1">-</td><td id="j1">-</td><td id="p1">-</td></tr>
 <tr><td id="n2">J2</td><td id="s2">-</td><td id="j2">-</td><td id="p2">-</td></tr></table>
@@ -27,6 +28,7 @@ let e=null, noms=['',''], carte=false;
 const c=mqtt.connect('wss://a11cc1aa.aka.eu-central-1.emqxsl.com:8084/mqtt',{username:'spectateur',password:'asct-lecture'});
 function voir(){
   const jeu=e&&!e.v;
+  $('titre').textContent=noms[2]||'';
   [1,2].forEach(n=>{
     const i=n-1;
     $('n'+n).textContent=(jeu&&!e.f&&e.srv==n?'● ':'')+(noms[i]||'J'+n);

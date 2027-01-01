@@ -30,9 +30,10 @@ details{margin-top:22px}details input{padding:8px}
 <table><tr><th></th><th>Sets</th><th>Jeux</th><th>Points</th></tr>
 <tr><td id="n1">J1</td><td id="s1">0</td><td id="j1">0</td><td id="p1">0</td></tr>
 <tr><td id="n2">J2</td><td id="s2">0</td><td id="j2">0</td><td id="p2">0</td></tr></table>
+<input id="ti" maxlength="60" placeholder="Intitulé du match (ex : Finale dames)" style="padding:10px">
 <input id="na" maxlength="20" placeholder="Prénom J1" style="padding:10px">
 <input id="nb" maxlength="20" placeholder="Prénom J2" style="padding:10px">
-<button onclick="nommer()">Enregistrer les prénoms</button>
+<button onclick="nommer()">Enregistrer titre et prénoms</button>
 <div class="pts"><button onclick="env('p',1)" id="b1">Point J1</button><button onclick="env('p',2)" id="b2">Point J2</button></div>
 <button onclick="env('undo')">Annuler le point</button>
 <button onclick="ok('Démarrer un nouveau match ?')&&env('new',0)">Nouveau match, set décisif normal</button>
@@ -60,6 +61,7 @@ let dernier=null, noms=['',''], attente=false;
 try{noms=JSON.parse(lire('noms'))||noms}catch(e){}
 const nom=n=>noms[n-1]||'J'+n;
 function montrerNoms(){
+  if(document.activeElement!==$('ti'))$('ti').value=noms[2]||'';
   [1,2].forEach(n=>{const c=$(n==1?'na':'nb');if(document.activeElement!==c)c.value=noms[n-1];
     $('b'+n).textContent='Point '+nom(n);$('n'+n).textContent=nom(n)});
   if(dernier)voir(dernier);
@@ -69,10 +71,10 @@ function envoyerNoms(){
   if(!attente)cli.publish(T+'noms',JSON.stringify(noms),{retain:true,qos:1});
 }
 function nommer(){
-  noms=[$('na').value.trim(),$('nb').value.trim()];
+  noms=[$('na').value.trim(),$('nb').value.trim(),$('ti').value.trim()];
   try{localStorage.setItem('noms',JSON.stringify(noms))}catch(e){}
   montrerNoms();envoyerNoms();
-  if(attente)alert('Prénoms gardés sur ce téléphone. Ils seront publiés dès la connexion internet.');
+  if(attente)alert('Titre et prénoms gardés sur ce téléphone. Ils seront publiés dès la connexion internet.');
 }
 function voir(e){
   dernier=e;
