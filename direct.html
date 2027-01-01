@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ASCT - Score en direct</title>
+<style>
+*{box-sizing:border-box;margin:0}
+body{font-family:system-ui,sans-serif;background:#fff;color:#1d1d1b;text-align:center;padding:12px;max-width:600px;margin:auto}
+img{width:72px;height:72px}
+h1{font-size:20px;color:#005a30}
+table{width:100%;border-collapse:collapse;margin:12px 0;background:#005a30;color:#fff;border-bottom:6px solid #c3dc27}
+td,th{padding:10px 6px;font-size:28px;font-weight:800}
+th{font-size:12px;font-weight:500;opacity:.7}
+td:first-child{text-align:left;font-size:18px;overflow-wrap:anywhere}
+td:last-child{color:#c3dc27}
+p{font-size:14px;color:#005a30}
+</style></head><body>
+<img src="icon-192.png" alt="Logo ASCT">
+<h1>Score en direct</h1>
+<table><tr><th></th><th>Sets</th><th>Jeux</th><th>Points</th></tr>
+<tr><td id="n1">J1</td><td id="s1">-</td><td id="j1">-</td><td id="p1">-</td></tr>
+<tr><td id="n2">J2</td><td id="s2">-</td><td id="j2">-</td><td id="p2">-</td></tr></table>
+<p id="info">Connexion…</p>
+<script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<script>
+const $=i=>document.getElementById(i), T='asct/tennis/';
+let e=null, noms=['',''], carte=false;
+const c=mqtt.connect('wss://a11cc1aa.aka.eu-central-1.emqxsl.com:8084/mqtt',{username:'spectateur',password:'asct-lecture'});
+function voir(){
+  const jeu=e&&!e.v;
+  [1,2].forEach(n=>{
+    const i=n-1;
+    $('n'+n).textContent=(jeu&&!e.f&&e.srv==n?'● ':'')+(noms[i]||'J'+n);
+    ['s','j','p'].forEach(k=>$(k+n).textContent=jeu?e[k][i]:'-');
+  });
+  $('info').textContent=!c.connected?'Reconnexion…':!carte?'Tableau hors ligne':!jeu?'En attente d’un match':
+    e.f?'Victoire de '+(noms[e.s[0]==2?0:1]||(e.s[0]==2?'J1':'J2')):'Match en cours';
+}
+c.on('connect',()=>{c.subscribe([T+'etat',T+'noms',T+'enligne']);voir()});
+c.on('message',(t,d)=>{
+  if(t==T+'enligne')carte=d.toString()=='1';
+  else if(t==T+'etat')e=JSON.parse(d);
+  else if(t==T+'noms')noms=JSON.parse(d);
+  voir();
+});
+c.on('close',voir);
+</script></body></html>
